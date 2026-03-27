@@ -1,0 +1,99 @@
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from "@expo-google-fonts/inter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import React, { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardProvider } from "react-native-keyboard-controller";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { AppProvider } from "@/context/AppContext";
+
+SplashScreen.preventAutoHideAsync();
+
+const queryClient = new QueryClient();
+
+function RootLayoutNav() {
+  return (
+    <Stack screenOptions={{ headerBackTitle: "Back" }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="guide/[id]"
+        options={{
+          headerShown: true,
+          headerTitle: "Step Guide",
+          headerTintColor: "#0A7EA4",
+          headerBackTitle: "Back",
+          presentation: "card",
+        }}
+      />
+      <Stack.Screen
+        name="glossary/[id]"
+        options={{
+          headerShown: true,
+          headerTitle: "Term Details",
+          headerTintColor: "#0A7EA4",
+          headerBackTitle: "Glossary",
+          presentation: "card",
+        }}
+      />
+      <Stack.Screen
+        name="checklist/[id]"
+        options={{
+          headerShown: true,
+          headerTitle: "Checklist",
+          headerTintColor: "#0A7EA4",
+          headerBackTitle: "Back",
+          presentation: "card",
+        }}
+      />
+      <Stack.Screen
+        name="quiz"
+        options={{
+          headerShown: false,
+          presentation: "fullScreenModal",
+        }}
+      />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) return null;
+
+  return (
+    <SafeAreaProvider>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <AppProvider>
+            <GestureHandlerRootView>
+              <KeyboardProvider>
+                <RootLayoutNav />
+              </KeyboardProvider>
+            </GestureHandlerRootView>
+          </AppProvider>
+        </QueryClientProvider>
+      </ErrorBoundary>
+    </SafeAreaProvider>
+  );
+}
